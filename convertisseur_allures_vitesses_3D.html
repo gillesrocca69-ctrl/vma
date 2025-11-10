@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Spirit of Run – Convertisseur d'allure ⇄ vitesse</title>
+  <style>
+    :root {
+      --bg:#052f55;
+      --card:rgba(13,112,180,0.15);
+      --accent:#ffd507;
+      --muted:#b0c4de;
+      color-scheme:dark;
+    }
+
+    body {
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;
+      margin:0;
+      min-height:100vh;
+      background:linear-gradient(180deg,#0d70b4 0%, #052f55 100%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      color:#e6eef6;
+      flex-direction:column;
+    }
+
+    header {
+      margin-bottom:20px;
+      text-align:center;
+    }
+
+    header h1 {
+      font-size:32px;
+      margin:0;
+      color:var(--accent);
+      text-shadow:0 0 8px rgba(6,182,212,0.3);
+    }
+
+    header img {
+      max-width:220px;
+      margin-bottom:10px;
+      border-radius:12px;
+      box-shadow:0 0 20px rgba(6,182,212,0.2);
+    }
+
+    .card {
+      background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015));
+      border-radius:12px;
+      padding:20px;
+      max-width:720px;
+      width:100%;
+      box-shadow:0 8px 30px rgba(2,6,23,0.7);
+    }
+
+    h2 {
+      margin:0 0 8px;
+      font-size:20px;
+    }
+
+    p.lead {
+      margin:0 0 18px;
+      color:var(--muted);
+    }
+
+    .grid {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+
+    label {
+      display:block;
+      font-size:13px;
+      margin-bottom:6px;
+      color:var(--muted);
+    }
+
+    input, select, button {
+      width:100%;
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,0.06);
+      background:rgba(255,255,255,0.05);
+      color:inherit;
+      font-size:15px;
+    }
+
+    input:focus, select:focus {
+      outline:none;
+      box-shadow:0 0 8px rgba(255,213,7,0.4);
+      border-color:var(--accent);
+    }
+
+    .output {
+      margin-top:14px;
+      padding:12px;
+      border-radius:8px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.03);
+    }
+
+    .muted {
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .controls {
+      display:flex;
+      gap:10px;
+      margin-top:16px;
+      flex-wrap:wrap;
+    }
+
+    /* ---- Boutons relief 3D moderne ---- */
+    button {
+      font-weight:600;
+      letter-spacing:0.3px;
+      background:linear-gradient(145deg, rgba(255,255,255,0.1), rgba(0,0,0,0.2));
+      border:none;
+      color:#e6eef6;
+      cursor:pointer;
+      box-shadow:
+        3px 3px 6px rgba(0,0,0,0.4),
+        -2px -2px 5px rgba(255,255,255,0.05),
+        inset 0 0 0 rgba(0,0,0,0);
+      transition:all 0.3s ease;
+      backdrop-filter:blur(3px);
+      position:relative;
+      overflow:hidden;
+    }
+
+    button.primary {
+      background:linear-gradient(90deg,var(--accent),#0ea5b1);
+      color:#022;
+      box-shadow:
+        2px 2px 5px rgba(0,0,0,0.5),
+        -2px -2px 5px rgba(255,255,255,0.15);
+      transition:background 0.5s ease, transform 0.15s ease;
+    }
+
+    /* transition de couleur au survol */
+    button.primary:hover {
+      background:linear-gradient(90deg,#fff07a,#2dd4bf);
+      transform:translateY(-2px);
+      box-shadow:
+        4px 4px 10px rgba(0,0,0,0.5),
+        -2px -2px 6px rgba(255,255,255,0.15),
+        0 0 10px rgba(255,213,7,0.5);
+    }
+
+    button:active {
+      transform:translateY(1px);
+      box-shadow:
+        inset 2px 2px 5px rgba(0,0,0,0.5),
+        inset -2px -2px 5px rgba(255,255,255,0.1);
+      filter:brightness(0.9);
+    }
+
+    /* ---- Onde lumineuse dorée survol ---- */
+    button.primary::before {
+      content:"";
+      position:absolute;
+      top:0;
+      left:-150%;
+      width:50%;
+      height:100%;
+      background:linear-gradient(120deg, transparent, rgba(255,213,7,0.4), transparent);
+      transform:skewX(-20deg);
+      transition:all 0.6s ease;
+    }
+
+    button.primary:hover::before {
+      left:150%;
+    }
+
+    /* ---- Flash lumineux doré au clic ---- */
+    button.primary:active::after {
+      content:"";
+      position:absolute;
+      top:-50%;
+      left:-50%;
+      width:200%;
+      height:200%;
+      background:radial-gradient(circle, rgba(255,213,7,0.45) 0%, transparent 70%);
+      opacity:0.8;
+      animation:flashGlow 0.4s ease-out;
+      pointer-events:none;
+    }
+
+    @keyframes flashGlow {
+      from {opacity:0.9; transform:scale(0.9);}
+      to {opacity:0; transform:scale(1.5);}
+    }
+
+    footer {
+      margin-top:14px;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    @media (max-width:640px) {
+      .grid { grid-template-columns:1fr; }
+      .controls { flex-direction:column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="logo-spirit-run.jpeg" alt="Logo Spirit of Run" />
+    <h1>Spirit of Run</h1>
+  </header>
+
+  <div class="card">
+    <h2>Convertisseur d'allure ⇄ vitesse</h2>
+    <p class="lead">Entrez une allure (mm:ss par km ou par mile) ou une vitesse (km/h ou mph). Le convertisseur affiche la conversion correspondante et des valeurs alternatives.</p>
+
+    <div class="grid">
+      <div>
+        <label for="mode">Mode</label>
+        <select id="mode">
+          <option value="pace-to-speed">Allure → Vitesse</option>
+          <option value="speed-to-pace">Vitesse → Allure</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="unit">Unité</label>
+        <select id="unit">
+          <option value="km">par km / km/h</option>
+          <option value="mi">par mile / mph</option>
+        </select>
+      </div>
+
+      <div>
+        <label id="label-input" for="input">Allure (mm:ss)</label>
+        <input id="input" placeholder="ex. 4:30 ou 5.25 (minutes)" />
+      </div>
+
+      <div>
+        <label for="extra">Valeur alternative (optionnel)</label>
+        <input id="extra" placeholder="ex. 12 km/h pour comparer" />
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="convert" class="primary">Convertir</button>
+      <button id="swap">Inverser mode</button>
+      <button id="clear">Effacer</button>
+    </div>
+
+    <div class="output" id="result" aria-live="polite">
+      <div class="muted">Résultats :</div>
+      <div id="main-result" style="margin-top:8px;font-weight:600;font-size:18px">—</div>
+      <div id="extras" style="margin-top:10px;color:var(--muted)"></div>
+    </div>
+
+    <footer>Format d'allure accepté : mm:ss (ex. <code>4:30</code>) ou minutes décimales (<code>4.5</code>). Pour la vitesse, entrez un nombre en km/h ou mph selon l'unité sélectionnée.</footer>
+  </div>
+
+<script>
+(() => {
+  const modeEl = document.getElementById('mode');
+  const unitEl = document.getElementById('unit');
+  const inputEl = document.getElementById('input');
+  const extraEl = document.getElementById('extra');
+  const labelInput = document.getElementById('label-input');
+  const convertBtn = document.getElementById('convert');
+  const swapBtn = document.getElementById('swap');
+  const clearBtn = document.getElementById('clear');
+  const mainResult = document.getElementById('main-result');
+  const extras = document.getElementById('extras');
+
+  function parsePace(str){
+    str=String(str).trim();
+    if(!str)return null;
+    if(str.indexOf(':')>=0){
+      const parts=str.split(':');
+      if(parts.length!==2)return null;
+      const mm=parseInt(parts[0],10);
+      const ss=parseFloat(parts[1].replace(',','.'));
+      if(Number.isNaN(mm)||Number.isNaN(ss))return null;
+      return mm*60+ss;
+    }
+    const val=parseFloat(str.replace(',','.'));
+    if(Number.isNaN(val))return null;
+    return val*60;
+  }
+
+  function formatPace(seconds){
+    if(!isFinite(seconds)||seconds<=0)return '—';
+    const mm=Math.floor(seconds/60);
+    const ss=Math.round(seconds-mm*60);
+    const spsz=ss<10?'0'+ss:''+ss;
+    return mm+':'+spsz+' / unité';
+  }
+
+  function paceToSpeedSeconds(paceSeconds){return 3600/paceSeconds;}
+  function speedToPaceSeconds(speed){if(speed<=0)return Infinity;return 3600/speed;}
+  function kmhToMph(kmh){return kmh/1.609344;}
+  function mphToKmh(mph){return mph*1.609344;}
+  function updateLabel(){
+    if(modeEl.value==='pace-to-speed'){
+      labelInput.textContent=unitEl.value==='km'?'Allure (mm:ss par km)':'Allure (mm:ss par mile)';
+      inputEl.placeholder=unitEl.value==='km'?'ex. 4:30':'ex. 7:15';
+    } else {
+      labelInput.textContent=unitEl.value==='km'?'Vitesse (km/h)':'Vitesse (mph)';
+      inputEl.placeholder=unitEl.value==='km'?'ex. 12.5':'ex. 7.5';
+    }
+  }
+
+  function round2(v){return Math.round(v*100)/100;}
+
+  function doConvert(){
+    const mode=modeEl.value;
+    const unit=unitEl.value;
+    const raw=inputEl.value.trim();
+    if(!raw){mainResult.textContent='Entrez une valeur.';extras.textContent='';return;}
+    if(mode==='pace-to-speed'){
+      const paceSec=parsePace(raw);
+      if(paceSec===null){mainResult.textContent='Format d\'allure invalide.';extras.textContent='';return;}
+      const speed=paceToSpeedSeconds(paceSec);
+      if(!isFinite(speed)){mainResult.textContent='Calcul impossible';extras.textContent='';return;}
+      if(unit==='km'){
+        mainResult.textContent=`${round2(speed)} km/h (allure ${formatPace(paceSec).replace('/ unité','/km')})`;
+        const mph=round2(kmhToMph(speed));
+        extras.innerHTML=`Équiv. : ${mph} mph`;
+      } else {
+        mainResult.textContent=`${round2(speed)} mph (allure ${formatPace(paceSec).replace('/ unité','/mile')})`;
+        const kmh=round2(mphToKmh(speed));
+        extras.innerHTML=`Équiv. : ${kmh} km/h`;
+      }
+    } else {
+      const val=parseFloat(raw.replace(',','.'));
+      if(Number.isNaN(val)||val<=0){mainResult.textContent='Format de vitesse invalide.';extras.textContent='';return;}
+      const paceSec=speedToPaceSeconds(val);
+      const paceStr=formatPace(paceSec).replace('/ unité',unit==='km'?'/km':'/mile');
+      mainResult.textContent=`${paceStr} (vitesse ${round2(val)} ${unit==='km'?'km/h':'mph'})`;
+      if(unit==='km'){
+        extras.innerHTML=`Équiv. : ${round2(kmhToMph(val))} mph`;
+      } else {
+        extras.innerHTML=`Équiv. : ${round2(mphToKmh(val))} km/h`;
+      }
+    }
+  }
+
+  modeEl.addEventListener('change',updateLabel);
+  unitEl.addEventListener('change',updateLabel);
+  convertBtn.addEventListener('click',doConvert);
+  swapBtn.addEventListener('click',()=>{modeEl.value=modeEl.value==='pace-to-speed'?'speed-to-pace':'pace-to-speed';updateLabel();});
+  clearBtn.addEventListener('click',()=>{inputEl.value='';extraEl.value='';mainResult.textContent='—';extras.textContent='';});
+  inputEl.addEventListener('keydown',(e)=>{if(e.key==='Enter')doConvert();});
+  extraEl.addEventListener('keydown',(e)=>{if(e.key==='Enter')doConvert();});
+  updateLabel();
+})();
+</script>
+</body>
+</html>
